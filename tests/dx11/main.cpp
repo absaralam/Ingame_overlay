@@ -6,13 +6,17 @@
 #include <backends/imgui_impl_win32.h>
 #include <backends/imgui_impl_dx11.h>
 #include <d3d11.h>
+#include <dxgi1_2.h>
 #include <tchar.h>
 
 // Data
 static ID3D11Device*            g_pd3dDevice = NULL;
 static ID3D11DeviceContext*     g_pd3dDeviceContext = NULL;
 static IDXGISwapChain*          g_pSwapChain = NULL;
+static IDXGISwapChain1*         g_pSwapChain1 = NULL;
 static ID3D11RenderTargetView*  g_mainRenderTargetView = NULL;
+
+static bool                     g_testPresent1 = true;
 
 // Forward declarations of helper functions
 bool CreateDeviceD3D(HWND hWnd);
@@ -149,8 +153,16 @@ int main(int, char**)
         g_pd3dDeviceContext->ClearRenderTargetView(g_mainRenderTargetView, clear_color_with_alpha);
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-        g_pSwapChain->Present(1, 0); // Present with vsync
-        //g_pSwapChain->Present(0, 0); // Present without vsync
+        if (g_pSwapChain1 != nullptr && g_testPresent1)
+        {
+            DXGI_PRESENT_PARAMETERS present_parameters{};
+            g_pSwapChain1->Present1(1, 0, &present_parameters);
+        }
+        else
+        {
+            g_pSwapChain->Present(1, 0); // Present with vsync
+            //g_pSwapChain->Present(0, 0); // Present without vsync
+        }
     }
 
     // Cleanup
@@ -195,6 +207,8 @@ bool CreateDeviceD3D(HWND hWnd)
     if (D3D11CreateDeviceAndSwapChain(NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, createDeviceFlags, featureLevelArray, 2, D3D11_SDK_VERSION, &sd, &g_pSwapChain, &g_pd3dDevice, &featureLevel, &g_pd3dDeviceContext) != S_OK)
         return false;
 
+    g_pSwapChain->QueryInterface(IID_PPV_ARGS(&g_pSwapChain1));
+
     CreateRenderTarget();
     return true;
 }
@@ -203,6 +217,7 @@ void CleanupDeviceD3D()
 {
     CleanupRenderTarget();
     if (g_pSwapChain) { g_pSwapChain->Release(); g_pSwapChain = NULL; }
+    if (g_pSwapChain1) { g_pSwapChain1->Release(); g_pSwapChain1 = NULL; }
     if (g_pd3dDeviceContext) { g_pd3dDeviceContext->Release(); g_pd3dDeviceContext = NULL; }
     if (g_pd3dDevice) { g_pd3dDevice->Release(); g_pd3dDevice = NULL; }
 }

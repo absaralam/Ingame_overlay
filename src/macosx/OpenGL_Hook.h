@@ -23,8 +23,10 @@
 
 #include "../internal_includes.h"
 
-struct CGLDrawable_t;
-extern "C" int64_t CGLFlushDrawable(CGLDrawable_t*);
+#include <OpenGL/OpenGL.h>
+
+//struct CGLDrawable_t;
+//extern "C" CGLError CGLFlushDrawable(CGLDrawable_t*);
 
 class OpenGL_Hook :
     public ingame_overlay::Renderer_Hook,
@@ -54,7 +56,7 @@ private:
 public:
     std::string LibraryName;
 
-    static int64_t MyCGLFlushDrawable(CGLDrawable_t* glDrawable);
+    static CGLError MyCGLFlushDrawable(CGLContextObj glDrawable);
 
     virtual ~OpenGL_Hook();
 

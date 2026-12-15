@@ -1,17 +1,28 @@
 # InGameOverlay
 
+A cross-platform C++ library for attaching custom overlays to third-party applications by hooking into their rendering pipeline.
+
+## Table of contents
+
+- [Overview](#overview)
+- [Installation](#installation)
+- [Usage](#usage)
+- [License](#license)
+
+## Overview
+
 InGameOverlay is a cross-platform library for attaching custom overlays to third-party applications by hooking into their rendering pipeline. Rather than relying on access to the game or application source code, it is designed for injecting UI into processes where the renderer is already in place and the overlay needs to appear alongside the existing frame output.
 
-## Highlights
+Highlights:
 
 - Cross-platform support for Windows, Linux, and macOS
 - Renderer integration for OpenGL, Vulkan, DirectX 9/10/11/12, and Metal
 - Reusable hook and resource infrastructure for overlay rendering
 - Designed for injected overlays, tooling, and runtime visualization in external processes
 
-## Linux and macOS overlays in action
+### Screenshots
 
-These screenshots showcase the overlay running on Linux and macOS environments:
+The overlay running on Linux and macOS:
 
 ![Linux OpenGL overlay](public/Linux_OpenGL.png)
 
@@ -21,7 +32,13 @@ These screenshots showcase the overlay running on Linux and macOS environments:
 
 ![macOS OpenGL3 overlay](public/MacOS_OpenGL3.png)
 
-## Building
+### Project layout
+
+- src/ contains the platform-specific hooks and internal overlay logic
+- include/InGameOverlay/ contains the public headers
+- tests/ contains example and validation projects for supported renderers
+
+## Installation
 
 From the project root, configure and build with CMake:
 
@@ -43,12 +60,10 @@ git clone https://www.github.com/gabime/spdlog deps/spdlog
 cmake -S . -B build -DINGAMEOVERLAY_USE_SPDLOG=ON
 ```
 
-## Project layout
+## Usage
 
-- src/ contains the platform-specific hooks and internal overlay logic
-- include/InGameOverlay/ contains the public headers
-- tests/ contains example and validation projects for supported renderers
+The public headers are in `include/InGameOverlay/`. The `tests/` directory contains example and validation projects for each supported renderer.
 
 ## License
 
-This project is licensed under the GNU General Public License (GPL). See [LICENSE](LICENSE).
+This project is licensed under GPL-3.0. See [LICENSE](LICENSE).
